@@ -27,15 +27,15 @@ class Pton:
 
         if handler is not None:
 
-            if inspect.isclass(handler):
-                """
-                1. identify the method type
-                2. call the method
-                3. exception on not found
-                """
-                handler_function = getattr(handler, request.method, None)   # getattr -- used to reteive object's 
-            else:
-                handler(request, response, **kwargs)
+            if inspect.isclass(handler):            # identifies if the handler is a class or not
+                method = request.method.lower()
+                handler = getattr(handler(), method, None)   # getattr -- used to reteive object's 
+                if handler is None:
+                    response.text = "Method Not Allowed!"
+                    request.status_code = 405
+                    return response
+
+            handler(request, response, **kwargs)
         else:
             self.default_response(response)
 

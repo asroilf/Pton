@@ -18,3 +18,13 @@ def about(request, response):
 @app.route("/home/{name}")
 def home(request, response, name):
     response.text = f"Hi {name} from HomePage"
+
+
+@app.route("/class-handler")
+class Booking:
+
+    def get(self, request, response):
+        response.text = "Hi! This message is from Class handler's GET request!"
+
+    def post(self, request, response):
+        response.text = "Hi! This message is from Class handler's POST request!"
