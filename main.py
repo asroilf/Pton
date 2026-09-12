@@ -28,3 +28,6 @@ class Booking:
 
     def post(self, request, response):
         response.text = "Hi! This message is from Class handler's POST request!"
+
+    def put(self, request, response):
+        response.text = "Hi! You are seeing this message from PUT request body!"

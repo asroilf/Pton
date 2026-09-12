@@ -1,0 +1,72 @@
+import pytest
+from app import Pton
+from configtest import app, test_client
+
+def test_basic_route_adding(app):
+
+    @app.route("/home")
+    def home(req, resp):
+        resp.text = "hi from home test"
+
+def test_duplicate_route_exception(app):
+
+    @app.route("/home")
+    def home(req, resp):
+        resp.text = "hi from home test"
+
+    with pytest.raises(AssertionError):
+        @app.route("/home")
+        def home2(req, resp):
+            resp.text = "hi from home test2"
+
+def test_request_from_client(app, test_client):
+
+    @app.route("/home")
+    def home(req, resp):
+        resp.text = "hi from home test"
+
+    response = test_client.get("http://testserver/home")
+
+    assert response.text == 'hi from home test'
+
+
+def test_parametrized_request(test_client, app):
+    @app.route("/home/{name}")
+    def greeting(req, resp, name):
+        resp.text=f"hi from home, {name}"
+
+    assert test_client.get("http://testserver/home/asroilf").text == "hi from home, asroilf"
+    assert test_client.get("http://testserver/home/Mjona").text == "hi from home, Mjona"
+
+def test_404_default(test_client, app):
+    response = test_client.get("http://testserver/homesdf")
+
+    assert response.text == "Not Found!"
+    assert response.status_code==404
+
+
+def test_class_based_request(app, test_client):
+    @app.route("/books")
+    class Booking:
+
+        def get(self, request, response):
+            response.text = "Hi! This message is from Class handler's GET request!"
+
+        def post(self, request, response):
+            response.text = "Hi! This message is from Class handler's POST request!"
+
+        def put(self, request, response):
+            response.text = "Hi! You are seeing this message from PUT request body!"
+
+    assert test_client.get("http://testserver/books").text == "Hi! This message is from Class handler's GET request!"
+    assert test_client.post("http://testserver/books").text == "Hi! This message is from Class handler's POST request!"
+    assert test_client.put("http://testserver/books").status_code == 200
+
+def test_class_based_request_not_allowed(app, test_client):
+    @app.route("/books")
+    class Booking:
+
+        def get(self, request, response):
+            response.text = "Hi! This message is from Class handler's GET request!"
+
+    assert test_client.delete("http://testserver/books").status_code == 405

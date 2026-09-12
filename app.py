@@ -1,6 +1,7 @@
 from webob import Request, Response
 from parse import parse
 import inspect
+import requests, wsgiadapter
 
 class Pton:
 
@@ -31,8 +32,8 @@ class Pton:
                 method = request.method.lower()
                 handler = getattr(handler(), method, None)   # getattr -- used to reteive object's 
                 if handler is None:
+                    response.status_code = 405
                     response.text = "Method Not Allowed!"
-                    request.status_code = 405
                     return response
 
             handler(request, response, **kwargs)
@@ -67,3 +68,9 @@ class Pton:
             return handler
 
         return wrapper
+
+    def test_app(self):
+        session = requests.Session()
+        session.mount("http://testserver", wsgiadapter.WSGIAdapter(self))
+
+        return session

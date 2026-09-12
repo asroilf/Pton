@@ -1,0 +1,2 @@
+[run]
+omit = env/*,main.py,configtest.py,test_app.py
