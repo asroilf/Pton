@@ -1,13 +1,18 @@
 from webob import Request, Response
 from parse import parse
-import inspect
+import inspect, os
 import requests, wsgiadapter
+from jinja2 import Environment, FileSystemLoader, select_autoescape
 
 class Pton:
 
-    def __init__(self):
+    def __init__(self, template_dir="templates"):
         self.routes=dict()
 
+        self.template_env = Environment(
+            loader=FileSystemLoader(os.path.abspath(template_dir)),
+            autoescape=select_autoescape()
+        )
 
     def __call__(self, environ, start_response):
         """
@@ -46,7 +51,7 @@ class Pton:
 
         for path, handler in self.routes.items():
             params = parse(path, request.path)      # Extracts the specific {var} value out of coming request.path
-            if params:
+            if params is not None:
                 return handler, params.named        # passing on params along with handler
 
         return None, None
@@ -74,3 +79,13 @@ class Pton:
         session.mount("http://testserver", wsgiadapter.WSGIAdapter(self))
 
         return session
+
+    def add_path(self, path, handler):
+
+        assert path not in self.routes, f"Dublicate Route, Please change the endpoint {path}"
+        self.routes[path] = handler
+        return path
+
+    def template(self, html, context={}):
+
+        return self.template_env.get_template(html).render(**context).encode()

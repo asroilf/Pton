@@ -31,3 +31,17 @@ class Booking:
 
     def put(self, request, response):
         response.text = "Hi! You are seeing this message from PUT request body!"
+
+def new_handler(req, resp):
+    resp.text = "From new handler"
+
+new_home = app.add_path("/home1/self-route", new_handler)
+print(new_home)
+
+
+@app.route("/template")
+def tempalte(req, resp):
+    resp.body = app.template(
+        "home.html",
+        context={"name": "John", "last_name": "Doe"}
+    )

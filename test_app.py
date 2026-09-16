@@ -70,3 +70,27 @@ def test_class_based_request_not_allowed(app, test_client):
             response.text = "Hi! This message is from Class handler's GET request!"
 
     assert test_client.delete("http://testserver/books").status_code == 405
+
+def test_alternative_route_adding(app, test_client):
+
+    def blogs(req, res):
+        res.text = "Vacancy page!"
+
+    path = app.add_path("/jobs", blogs)
+
+    assert path is not None
+    assert test_client.get("http://testserver/jobs").text == "Vacancy page!"
+
+
+def test_template(app, test_client):
+    @app.route("/template")
+    def tempalte(req, resp):
+        resp.body = app.template(
+            "home.html",
+            context={"name": "John", "last_name": "Doe"}
+        )
+
+    response = test_client.get("http://testserver/template")
+    assert "Title" in response.text
+    assert "Body" in response.text
+    assert "text/html" in response.headers['Content-Type']
