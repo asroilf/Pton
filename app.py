@@ -14,6 +14,8 @@ class Pton:
             autoescape=select_autoescape()
         )
 
+        self.exception_handler = None
+
     def __call__(self, environ, start_response):
         """
             environ -- a dictionary that contains env variables. It is mandatory parameter by CGI standard so that servers can pass requred env vars.
@@ -40,8 +42,13 @@ class Pton:
                     response.status_code = 405
                     response.text = "Method Not Allowed!"
                     return response
-
-            handler(request, response, **kwargs)
+            try:
+                handler(request, response, **kwargs)
+            except Exception as e:
+                if self.exception_handler is not None:
+                    self.exception_handler(request, response, e)
+                else:
+                    raise e
         else:
             self.default_response(response)
 
@@ -89,3 +96,6 @@ class Pton:
     def template(self, html, context={}):
 
         return self.template_env.get_template(html).render(**context).encode()
+
+    def add_exception_handler(self, exception):
+        self.exception_handler = exception

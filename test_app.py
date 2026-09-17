@@ -94,3 +94,16 @@ def test_template(app, test_client):
     assert "Title" in response.text
     assert "Body" in response.text
     assert "text/html" in response.headers['Content-Type']
+
+def test_custom_exception_handler(app, test_client):
+    def on_exception(req, resp, exc):
+        resp.text = "exceptionn"
+
+    app.add_exception_handler(on_exception)
+    @app.route("/exception-test")
+    def exception_handler(req, resp):
+        raise AttributeError("exceptionn")
+
+    resp = test_client.get("http://testserver/exception-test")
+
+    assert resp.text == "exceptionn"

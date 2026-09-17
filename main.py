@@ -36,8 +36,6 @@ def new_handler(req, resp):
     resp.text = "From new handler"
 
 new_home = app.add_path("/home1/self-route", new_handler)
-print(new_home)
-
 
 @app.route("/template")
 def tempalte(req, resp):
@@ -45,3 +43,12 @@ def tempalte(req, resp):
         "home.html",
         context={"name": "John", "last_name": "Doe"}
     )
+
+def on_exception(req, resp, exc):
+    resp.text = str(exc)
+
+app.add_exception_handler(on_exception)
+
+@app.route("/exception")
+def exception_throwing_handler(req, resp):
+    raise AttributeError("exception here")
