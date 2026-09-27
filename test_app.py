@@ -107,3 +107,13 @@ def test_custom_exception_handler(app, test_client):
     resp = test_client.get("http://testserver/exception-test")
 
     assert resp.text == "exceptionn"
+
+def test_non_existing_static_file(app, test_client):
+
+    assert test_client.get("http://testserver/404static.css").status_code == 404
+
+def test_serving_static_files(app, test_client):
+    response = test_client.get("http://testserver/test.css")
+
+    assert response.status_code == 200
+    assert response.text == "body { background-color: red; }"
