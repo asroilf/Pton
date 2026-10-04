@@ -3,16 +3,19 @@ from parse import parse
 import inspect, os
 import requests, wsgiadapter
 from jinja2 import Environment, FileSystemLoader, select_autoescape
+from whitenoise import WhiteNoise
+
 
 class Pton:
 
-    def __init__(self, template_dir="templates"):
+    def __init__(self, template_dir="templates", static_dir="static"):
         self.routes=dict()
 
         self.template_env = Environment(
             loader=FileSystemLoader(os.path.abspath(template_dir)),
             autoescape=select_autoescape()
         )
+        self.white_noise = WhiteNoise(self.wsgi_app, root=static_dir)
 
         self.exception_handler = None
 
@@ -23,8 +26,10 @@ class Pton:
 
             start_response() -- a callable passed on to the application. It is needed to begin HTTP response.
         """
-        request = Request(environ)
+        return self.white_noise(environ, start_response)
 
+    def wsgi_app(self, environ, start_response):
+        request = Request(environ)
         response = self.handle_request(request)
         return response(environ, start_response)
 
