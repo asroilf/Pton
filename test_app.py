@@ -1,6 +1,7 @@
 import pytest
 from app import Pton
 from configtest import app, test_client
+from middleware import Middleware
 
 def test_basic_route_adding(app):
 
@@ -113,8 +114,37 @@ def test_non_existing_static_file(app, test_client):
     assert test_client.get("http://testserver/404static.css").status_code == 404
 
 def test_serving_static_files(app, test_client):
-    response = test_client.get("http://testserver/text.css")
+    response = test_client.get("http://testserver/static/text.css")
     print(response.text)
 
     assert response.text == "body { background-color: red; }\n"
     assert response.status_code == 200
+
+
+def test_middleware_methods(app, test_client):
+    process_req_called = False
+    process_resp_called = False
+    class SimpleMiddleware(Middleware):
+
+        def __init__(self, app):
+            super().__init__(app)
+
+        def process_request(self, req):
+            nonlocal process_req_called
+            process_req_called = True
+
+        def process_response(self, req, resp):
+            nonlocal process_resp_called
+            process_resp_called = True
+
+    app.add_middleware(SimpleMiddleware)
+
+    @app.route("/mdware")
+    def index(req, resp):
+        resp.text = "from handler"
+
+    resp = test_client.get("http://testserver/mdware")
+
+    assert process_req_called is True
+    assert process_resp_called is True
+

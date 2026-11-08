@@ -1,4 +1,5 @@
 from app import Pton
+from middleware import Middleware
 
 app = Pton()
 
@@ -52,3 +53,14 @@ app.add_exception_handler(on_exception)
 @app.route("/exception")
 def exception_throwing_handler(req, resp):
     raise AttributeError("exception here")
+
+class MiddlewareCls(Middleware):
+
+    def process_request(self, request):
+        print("The middleware initiated", request.url)
+
+    def process_response(self, req, res):
+        print("The response initiated", req.url)
+
+app.add_middleware(MiddlewareCls)
+

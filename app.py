@@ -4,7 +4,7 @@ import inspect, os
 import requests, wsgiadapter
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from whitenoise import WhiteNoise
-
+from middleware import Middleware
 
 class Pton:
 
@@ -15,9 +15,11 @@ class Pton:
             loader=FileSystemLoader(os.path.abspath(template_dir)),
             autoescape=select_autoescape()
         )
-        self.white_noise = WhiteNoise(self.wsgi_app, root=static_dir)
+        self.white_noise = WhiteNoise(self.wsgi_app, root=static_dir, prefix="/static")
 
         self.exception_handler = None
+
+        self.middleware = Middleware(self)
 
     def __call__(self, environ, start_response):
         """
@@ -26,7 +28,14 @@ class Pton:
 
             start_response() -- a callable passed on to the application. It is needed to begin HTTP response.
         """
-        return self.white_noise(environ, start_response)
+        path = environ['PATH_INFO']
+
+        if path.startswith('/static'):
+            return self.white_noise(environ, start_response)
+        return self.middleware(environ, start_response)
+
+    def add_middleware(self, middleware_cls):
+        self.middleware.add(middleware_cls)
 
     def wsgi_app(self, environ, start_response):
         request = Request(environ)
